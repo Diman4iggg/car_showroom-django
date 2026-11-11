@@ -298,16 +298,10 @@
 }
 
 .company-verse {
-    word-spacing: 0.08em;
     padding: 20px 0 20px 24px;
     border-left: 2px solid var(--line);
     font-family: Georgia, "Times New Roman", serif;
     font-style: italic;
-}
-
-.company-page a[href$=".txt"] {
-    border-bottom: 1px dashed currentColor;
-    padding-bottom: 3px;
 }
 
 .company-video > video {
@@ -367,7 +361,7 @@
     background-color: #ffffff;
     background-image:
         url("../img/certificate-paper.svg"),
-        linear-gradient(135deg, #ffffff 0%, #c6ccdb 65%, #ffffff 100%);
+        linear-gradient(135deg, #ffffff 0%, #acb4c9 65%, #ffffff 100%);
     background-size:
         48px 48px,
         cover;
