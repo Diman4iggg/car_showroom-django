@@ -1,0 +1,47 @@
+.series-lab__formula {
+    font-size: 1.125rem;
+    font-weight: 700;
+}
+
+.series-lab__formula span {
+    display: inline-block;
+    margin-inline-start: 0.5rem;
+    color: var(--muted);
+    font-size: 1rem;
+}
+
+.series-lab__actions {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+}
+
+.series-lab__actions select {
+    min-height: 2.5rem;
+}
+
+.series-lab__figure {
+    margin: 1.5rem 0;
+}
+
+.series-lab__plot {
+    position: relative;
+    height: clamp(19rem, 54vh, 31rem);
+}
+
+.series-lab__table {
+    overflow: auto;
+    max-height: 25rem;
+    margin-top: 1rem;
+}
+
+.series-lab__table th,
+.series-lab__table td {
+    padding: 0.5rem;
+}
+
+.series-lab__table thead {
+    position: sticky;
+    top: 0;
+}

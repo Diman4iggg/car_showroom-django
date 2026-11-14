@@ -14,6 +14,27 @@ class TimeStampedModel(models.Model):
         abstract = True
 
 
+class SliderSettings(models.Model):
+    id = models.PositiveSmallIntegerField(primary_key=True, default=1, editable=False)
+    loop = models.BooleanField(default=True, verbose_name='Листать по кругу')
+    navs = models.BooleanField(default=True, verbose_name='Показывать стрелки')
+    pags = models.BooleanField(default=True, verbose_name='Показывать точки')
+    auto = models.BooleanField(default=True, verbose_name='Автопрокрутка')
+    stop_mouse_hover = models.BooleanField(default=True, verbose_name='Пауза при наведении')
+    delay = models.PositiveSmallIntegerField(
+        default=5, validators=[MinValueValidator(1), MaxValueValidator(3600)],
+        verbose_name='Интервал, секунды',
+    )
+
+    class Meta:
+        verbose_name = 'настройки слайдера'
+        verbose_name_plural = 'настройки слайдера'
+        constraints = [models.CheckConstraint(condition=models.Q(id=1), name='slider_settings_single_row')]
+
+    def __str__(self):
+        return 'Слайдер главной страницы'
+
+
 class CompanyInfo(TimeStampedModel):
     title = models.CharField(max_length=150, verbose_name='Заголовок')
     text = models.TextField(verbose_name='Текст')
@@ -116,6 +137,7 @@ class ContactEmployee(TimeStampedModel):
     phone = models.CharField(max_length=30, verbose_name='Телефон')
     email = models.EmailField(verbose_name='Email')
     photo = models.ImageField(upload_to='contacts/', blank=True, verbose_name='Фото')
+    photo_url = models.URLField(blank=True, verbose_name='URL фотографии')
 
     class Meta:
         verbose_name = 'контактный сотрудник'
@@ -128,6 +150,10 @@ class ContactEmployee(TimeStampedModel):
     @property
     def phone_href(self):
         return re.sub(r'[^\d+]', '', self.phone)
+
+    @property
+    def picture_url(self):
+        return self.photo.url if self.photo else self.photo_url
 
 
 class Vacancy(TimeStampedModel):

@@ -1,0 +1,36 @@
+{% extends 'core/base.html' %}
+{% load static %}
+
+{% block title %}Конструктор радиокнопок | CarShowroom{% endblock %}
+{% block heading %}Конструктор радиокнопок{% endblock %}
+{% block extra_head %}
+    <link rel="stylesheet" href="{% static 'core/css/radio-lab.css' %}">
+    <script src="{% static 'core/js/radio-lab.js' %}" defer></script>
+{% endblock %}
+
+{% block content %}
+    <div class="radio-lab" data-radio-lab hidden>
+        <section aria-labelledby="radio-settings-title">
+            <h2 id="radio-settings-title">Настройки</h2>
+            <label class="radio-lab__add">
+                <input type="checkbox" data-add-radio class="visually-hidden">
+                <span class="button button--small">
+                    <span class="radio-lab__plus" aria-hidden="true">+</span>
+                    Добавить радиокнопку
+                </span>
+            </label>
+            <div class="radio-lab__editors" data-editors></div>
+            <p data-storage-error role="status" hidden>Не удалось сохранить настройки в браузере.</p>
+        </section>
+        <section aria-labelledby="radio-preview-title">
+            <h2 id="radio-preview-title">Предпросмотр формы</h2>
+            <form class="radio-lab__preview" autocomplete="off" data-preview>
+                <div data-options></div>
+                <p data-empty>Радиокнопок пока нет.</p>
+                <button class="button button--small" type="submit" disabled>Проверить форму</button>
+                <p data-result role="status"></p>
+            </form>
+        </section>
+    </div>
+    <noscript><p>Для конструктора нужен JavaScript.</p></noscript>
+{% endblock %}

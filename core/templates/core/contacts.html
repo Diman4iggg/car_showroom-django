@@ -32,19 +32,24 @@
     </section>
 
     <section class="employees-section" aria-labelledby="employees-title">
-        <header class="employees-heading"><p class="eyebrow">НАША КОМАНДА</p><h2 id="employees-title">Наши сотрудники</h2></header>
+        <header class="employees-heading">
+            <p class="eyebrow">НАША КОМАНДА</p>
+            <h2 id="employees-title">Наши сотрудники</h2>
+            <p><a class="text-link" href="{% url 'core:employee_table' %}">Таблица сотрудников</a></p>
+        </header>
         {% if employees %}
             <div class="employee-grid">
                 {% for employee in employees %}
                     <article class="employee-card" itemscope itemtype="https://schema.org/Person">
-                        {% if employee.photo %}
+                        {% if employee.picture_url %}
                             <figure>
                                 <img
-                                    src="{{ employee.photo.url }}"
+                                    src="{{ employee.picture_url }}"
                                     alt="Фотография сотрудника {{ employee.full_name }}"
                                     width="180"
                                     height="180"
                                     loading="lazy"
+                                    referrerpolicy="no-referrer"
                                     itemprop="image"
                                 >
                             </figure>

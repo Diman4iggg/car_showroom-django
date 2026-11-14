@@ -1,0 +1,17 @@
+{% load static %}
+
+<section id="showroom-arrival" class="arrival" data-showroom-arrival aria-labelledby="arrival-title">
+    <div class="arrival__sticky">
+        <div class="arrival__heading">
+            <p class="eyebrow">CARSHOWROOM</p>
+            <h2 id="arrival-title">Передача ключей</h2>
+        </div>
+        <figure class="arrival__stage">
+            <div class="arrival__windows" aria-hidden="true"></div>
+            <div class="arrival__car">
+                <img src="{% static 'core/img/arrival-car.webp' %}" alt="Жёлтый автомобиль подъезжает к месту выдачи" loading="lazy" decoding="async">
+            </div>
+            <img class="arrival__people" src="{% static 'core/img/arrival-people.webp' %}" alt="Продавец передаёт ключи покупательнице" loading="lazy" decoding="async">
+        </figure>
+    </div>
+</section>

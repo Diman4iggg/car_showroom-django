@@ -1,0 +1,111 @@
+.arrival {
+    margin-block: 3rem;
+    scroll-margin-top: calc(var(--arrival-nav-height, 0px) + 1rem);
+}
+
+.arrival__sticky {
+    position: relative;
+}
+
+.arrival__heading {
+    margin-bottom: 1rem;
+}
+
+.arrival__heading h2 {
+    margin: 0;
+}
+
+.arrival__stage {
+    position: relative;
+    isolation: isolate;
+    overflow: hidden;
+    height: clamp(14rem, 49svh, 30rem);
+    margin: 0;
+    background: #e9eef1;
+    border: 1px solid var(--line);
+}
+
+.arrival__stage::before {
+    position: absolute;
+    z-index: -1;
+    inset: 59% 0 0;
+    background: #c7d0d7;
+    border-top: 2px solid #b0bdc8;
+    content: "";
+}
+
+.arrival__windows {
+    position: absolute;
+    z-index: -1;
+    inset: 10% 7% 46%;
+    background: repeating-linear-gradient(90deg, #c8dfed 0 18%, #edf3f6 18% 20%);
+    border: 0.4rem solid #f7fafb;
+}
+
+.arrival__car,
+.arrival__people {
+    position: absolute;
+    bottom: 12%;
+    object-fit: contain;
+}
+
+.arrival__car {
+    left: 49%;
+    width: clamp(8.75rem, 36%, 24rem);
+    transform: translate(-50%, 0);
+    transform-origin: center bottom;
+}
+
+.arrival__car img {
+    display: block;
+    width: 100%;
+}
+
+.arrival__car::before,
+.arrival__car::after {
+    position: absolute;
+    top: 47%;
+    width: 15%;
+    height: 8%;
+    background: #fff8ce;
+    border-radius: 50%;
+    filter: blur(0.25rem);
+    opacity: 0;
+    content: "";
+    pointer-events: none;
+}
+
+.arrival__car::before { left: 17%; }
+.arrival__car::after { right: 17%; }
+
+.arrival__people {
+    right: 4%;
+    width: clamp(6.75rem, 29%, 17rem);
+    max-height: 76%;
+    object-position: right bottom;
+}
+
+.arrival[data-animated] {
+    min-height: calc(100svh + clamp(20rem, 70svh, 42rem));
+}
+
+.arrival[data-animated] .arrival__sticky {
+    position: sticky;
+    top: calc(var(--arrival-nav-height, 0px) + 1rem);
+}
+
+.arrival[data-animated] .arrival__car {
+    left: calc(17% + 32% * var(--arrival-progress, 0));
+    transform: translate(-50%, calc(-100% * (1 - var(--arrival-progress, 0))))
+        scale(calc(0.38 + 0.62 * var(--arrival-progress, 0)));
+}
+
+.arrival[data-arrived] .arrival__car::before,
+.arrival[data-arrived] .arrival__car::after {
+    animation: arrival-flash 0.65s ease-out;
+}
+
+@keyframes arrival-flash {
+    0%, 100% { opacity: 0; }
+    40% { opacity: 1; }
+}

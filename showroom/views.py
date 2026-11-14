@@ -3,9 +3,10 @@ from decimal import Decimal
 
 from django.contrib import messages
 from django.contrib.auth.decorators import login_required
+from django.core.paginator import Paginator
 from django.shortcuts import get_object_or_404, redirect, render
 
-from core.models import NewsArticle, PartnerCompany
+from core.models import NewsArticle, PartnerCompany, SliderSettings
 from integrations.services import get_exchange_rates
 from .models import Car, CarCategory
 from sales.models import Client, Order, OrderItem
@@ -60,13 +61,16 @@ def index(request):
         'year_desc': '-year',
         'name_asc': 'name',
     }
-    cars = cars.order_by(sort_options.get(sort, 'manufacturer__name'))
-    cars = list(cars)
+    cars = cars.order_by(sort_options.get(sort, 'manufacturer__name'), 'pk')
+    catalog_page = Paginator(cars, 3).get_page(request.GET.get('page'))
+    cars = list(catalog_page.object_list)
     exchange_rates = get_exchange_rates()
     add_currency_prices(cars, exchange_rates)
 
     context = {
         'cars': cars,
+        'catalog_page': catalog_page,
+        'slider_settings': SliderSettings.objects.first() or SliderSettings(),
         'latest_article': NewsArticle.objects.filter(is_published=True).order_by('-published_at', '-created_at').first(),
         'partners': PartnerCompany.objects.filter(is_active=True),
         'exchange_rates': exchange_rates,

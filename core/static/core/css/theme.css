@@ -1,0 +1,124 @@
+.site-header__actions {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.theme-toggle:not([hidden]) {
+    display: inline-grid;
+    place-items: center;
+    width: 44px;
+    height: 44px;
+    padding: 0;
+    border: 1px solid transparent;
+    border-radius: 6px;
+    background: transparent;
+    color: inherit;
+}
+
+.theme-toggle:hover {
+    background: #ffffff24;
+}
+
+.theme-toggle:focus-visible {
+    outline-color: #ffffff;
+    outline-offset: -4px;
+}
+
+.theme-toggle__sun,
+:root[data-theme="dark"] .theme-toggle__moon {
+    display: none;
+}
+
+:root[data-theme="dark"] .theme-toggle__sun {
+    display: block;
+}
+
+:root[data-theme="dark"] {
+    color-scheme: dark;
+    --page-background: #16181a;
+    --surface: #202326;
+    --ink: #eff1f4;
+    --muted: #b2bac5;
+    --line: #3b4148;
+    --accent: #a6b7ff;
+    --accent-dark: #c4cfff;
+    --accent-light: #292f45;
+    --soft: #272a2e;
+    --focus: #ffb36d;
+    --dark-action: #324ed4;
+    --dark-action-hover: #2840b2;
+    --dark-error: #ffaaa5;
+}
+
+:where([data-theme="dark"]) a:visited {
+    color: #d5b7ed;
+}
+
+:where([data-theme="dark"]) a:active {
+    color: #ffb36d;
+}
+
+[data-theme="dark"] :is(.site-header, .button, .site-main thead th, .review-form button, .news-pagination a[aria-current="page"]) {
+    background: var(--dark-action);
+    color: #ffffff;
+}
+
+[data-theme="dark"] :is(.site-header a, .button:visited) {
+    color: #ffffff;
+}
+
+[data-theme="dark"] :is(.button, .review-form button):hover {
+    background: var(--dark-action-hover);
+}
+
+[data-theme="dark"] :is(.site-navigation, .navigation-more > ul, .catalog-filter input,
+                        .catalog-filter select, .car-card, .stock-label, .site-main td button) {
+    background: var(--surface);
+}
+
+[data-theme="dark"] :is(.car-card__placeholder, .review-form input:disabled, .review-form textarea:placeholder-shown) {
+    background: var(--soft);
+    color: var(--muted);
+}
+
+[data-theme="dark"] :is(.catalog-filter input::placeholder, .review-form textarea::placeholder) {
+    color: var(--muted);
+}
+
+[data-theme="dark"] :is(.faq-answer, .news-detail__text, .privacy-layout article section p,
+                        .privacy-layout article li, .review-card blockquote, .vacancy-description) {
+    color: var(--ink);
+}
+
+[data-theme="dark"] :is(.stock-label:not(.stock-label--empty), .promo-discount) {
+    color: #8cdbb2;
+}
+
+[data-theme="dark"] :is(.errorlist, .review-form .errorlist) {
+    color: var(--dark-error);
+}
+
+[data-theme="dark"] .review-form :is(input, textarea):user-invalid {
+    border-color: var(--dark-error);
+    background: #362325;
+}
+
+[data-theme="dark"] :is(.site-main tbody tr:nth-child(even), .cart-price-column, .cart-total-column) {
+    background-color: var(--soft);
+}
+
+[data-theme="dark"] .site-main tbody tr:hover {
+    background-color: var(--accent-light);
+}
+
+[data-theme="dark"] .site-main td:empty {
+    background: repeating-linear-gradient(135deg, var(--line) 0 4px, var(--soft) 4px 8px);
+}
+
+[data-theme="dark"] .company-certificate {
+    --ink: #161a25;
+    --muted: #4c5669;
+    --accent: #183bea;
+    color: var(--ink);
+}

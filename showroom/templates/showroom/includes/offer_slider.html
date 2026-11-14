@@ -1,0 +1,40 @@
+{% load static %}
+<section class="offers" aria-labelledby="advertising-title" data-slider
+         data-loop="{{ slider_settings.loop|yesno:'true,false' }}"
+         data-navs="{{ slider_settings.navs|yesno:'true,false' }}"
+         data-pags="{{ slider_settings.pags|yesno:'true,false' }}"
+         data-auto="{{ slider_settings.auto|yesno:'true,false' }}"
+         data-stop-mouse-hover="{{ slider_settings.stop_mouse_hover|yesno:'true,false' }}"
+         data-delay="{{ slider_settings.delay|stringformat:'d' }}">
+    <h2 id="advertising-title" class="visually-hidden">Предложения автосалона</h2>
+    <div id="offer-slides" class="offers__slides">
+        <figure data-slide data-title="Запись на тест-драйв">
+            <a href="{% url 'core:contacts' %}">
+                <img src="{% static 'core/img/banner-test-drive.png' %}" alt="Запись на тест-драйв автомобилей CarShowroom" width="2172" height="724">
+            </a>
+            <figcaption>Тест-драйв: свяжитесь с автосалоном</figcaption>
+        </figure>
+        <figure data-slide data-title="Автомобиль в кредит">
+            <a href="#catalog">
+                <img src="{% static 'core/img/banner-credit.png' %}" alt="Покупка автомобиля в кредит" width="2172" height="724">
+            </a>
+            <figcaption>Автомобиль в кредит: посмотреть каталог</figcaption>
+        </figure>
+        <figure data-slide data-title="Промокоды и купоны">
+            <a class="offers__promo" href="{% url 'core:promo_codes' %}">
+                <img src="{% static 'core/img/banner-promotions.png' %}" alt="" width="2172" height="724">
+                <span class="offers__promo-title">Промокоды<br>и купоны</span>
+            </a>
+            <figcaption>Специальные предложения автосалона</figcaption>
+        </figure>
+    </div>
+    <div class="offers__controls" data-controls hidden>
+        <div class="offers__arrows" data-arrows>
+            <button type="button" data-prev aria-label="Предыдущий слайд" aria-controls="offer-slides">&#8592;</button>
+            <button type="button" data-next aria-label="Следующий слайд" aria-controls="offer-slides">&#8594;</button>
+        </div>
+        <span class="offers__count" data-count></span>
+        <div class="offers__dots" data-dots role="group" aria-label="Выбор слайда"></div>
+        <button type="button" data-pause aria-label="Остановить автопрокрутку">&#9208;</button>
+    </div>
+</section>

@@ -1,13 +1,17 @@
 {% extends 'core/base.html' %}
-{% load datetime_extras %}
+{% load datetime_extras static %}
 
 {% block title %}{{ car.manufacturer.name }} {{ car.name }}{% endblock %}
 {% block meta_description %}{{ car.description|default:"Подробная информация об автомобиле в каталоге CarShowroom."|truncatechars:160 }}{% endblock %}
 {% block og_title %}{{ car.manufacturer.name }} {{ car.name }}{% endblock %}
 {% block heading %}{{ car.manufacturer.name }} {{ car.name }}{% endblock %}
 
+{% block extra_head %}
+    <script src="{% static 'core/js/car-speech.js' %}" defer></script>
+{% endblock %}
+
 {% block content %}
-    <article itemscope itemtype="https://schema.org/Car" data-car-id="{{ car.id }}">
+    <article itemscope itemtype="https://schema.org/Car" data-car-id="{{ car.id }}" data-car-speech>
         <header>
             <h2 itemprop="name">{{ car.manufacturer.name }} {{ car.name }}</h2>
             <p>
@@ -27,11 +31,24 @@
                 >
                 <figcaption>{{ car.manufacturer.name }} {{ car.name }} в каталоге CarShowroom</figcaption>
             </figure>
+        {% elif car.model_photo %}
+            {% with photo=car.model_photo %}
+                <figure>
+                    <img src="{% static photo.path %}" alt="Иллюстрация модели {{ car.name }}" width="720" decoding="async">
+                    <figcaption>
+                        Фото модели. Внешний вид конкретного автомобиля может отличаться.
+                        <a href="{{ photo.source }}">{{ photo.author }}, Wikimedia Commons</a>,
+                        <a href="{{ photo.license_url }}">{{ photo.license }}</a>.
+                    </figcaption>
+                </figure>
+            {% endwith %}
         {% endif %}
 
         <section aria-labelledby="description-title">
             <h3 id="description-title">Описание</h3>
             <p itemprop="description">{{ car.description|default:"Описание пока не добавлено." }}</p>
+            <button class="button button--small" type="button" data-speech-toggle hidden>Прослушать описание</button>
+            <span role="status" data-speech-status></span>
         </section>
 
         <section aria-labelledby="specifications-title">

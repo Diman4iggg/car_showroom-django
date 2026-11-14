@@ -1,0 +1,141 @@
+.radio-lab:not([hidden]) {
+    display: grid;
+    grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr);
+    align-items: start;
+    gap: 24px 48px;
+}
+
+.radio-lab h2 {
+    font-size: 1.25rem;
+    margin-block: 0 16px;
+}
+
+.radio-lab__check {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    width: fit-content;
+}
+
+.radio-lab__add {
+    display: inline-block;
+    cursor: pointer;
+}
+
+.radio-lab__add .button {
+    gap: 8px;
+}
+
+.radio-lab__add input:focus-visible + .button {
+    outline: 3px solid var(--focus);
+    outline-offset: 4px;
+}
+
+.radio-lab__plus {
+    font-size: 1.125rem;
+    line-height: 1;
+}
+
+.radio-lab input:is([type="checkbox"], [type="radio"]):not(.visually-hidden) {
+    flex: 0 0 18px;
+    width: 18px;
+    height: 18px;
+    margin: 0;
+    accent-color: var(--accent);
+}
+
+.radio-lab__editors {
+    display: grid;
+    gap: 16px;
+    margin-top: 20px;
+}
+
+.radio-lab fieldset {
+    min-width: 0;
+    margin: 0;
+    padding: 14px 16px 16px;
+    border: 1px solid var(--line);
+    border-radius: 6px;
+}
+
+.radio-lab legend {
+    padding-inline: 6px;
+    font-weight: 700;
+}
+
+.radio-lab__text-fields {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 12px;
+}
+
+.radio-lab__text-fields input {
+    display: block;
+    width: 100%;
+    min-height: 38px;
+    margin-top: 4px;
+    padding: 6px 8px;
+    border: 1px solid var(--line);
+    border-radius: 4px;
+    background: var(--surface);
+    color: var(--ink);
+}
+
+.radio-lab__flags {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px 16px;
+    margin-block: 14px;
+}
+
+.radio-lab__remove {
+    min-height: 36px;
+    padding: 4px 10px;
+    border: 1px solid var(--line);
+    border-radius: 4px;
+    background: var(--surface);
+    color: var(--ink);
+}
+
+.radio-lab__remove:hover {
+    border-color: var(--accent);
+}
+
+.radio-lab__preview {
+    border-block: 1px solid var(--line);
+    padding-block: 16px;
+}
+
+.radio-lab__option {
+    padding: 8px 0;
+    overflow-wrap: anywhere;
+}
+
+.radio-lab__option:has(input:disabled),
+.radio-lab__option small {
+    color: var(--muted);
+}
+
+.radio-lab__option small {
+    display: block;
+}
+
+.radio-lab__preview button {
+    margin-block: 8px;
+}
+
+.radio-lab__preview button:disabled {
+    opacity: 0.55;
+    cursor: not-allowed;
+}
+
+.radio-lab [data-result] {
+    overflow-wrap: anywhere;
+    margin-bottom: 0;
+}
+
+@media (max-width: 760px) {
+    .radio-lab:not([hidden]) {
+        grid-template-columns: minmax(0, 1fr);
+    }
+}

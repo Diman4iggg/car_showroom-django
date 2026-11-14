@@ -1,0 +1,61 @@
+.cube-lab__modes {
+    border: 0;
+    margin: 0 0 1rem;
+    padding: 0;
+}
+
+.cube-lab__modes legend {
+    font-weight: 700;
+    margin-bottom: 0.4rem;
+}
+
+.cube-lab__modes label {
+    display: inline-block;
+    margin-right: 1rem;
+}
+
+.cube-lab__form {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-end;
+    gap: 0.75rem;
+}
+
+.cube-lab__form label {
+    display: grid;
+    gap: 0.25rem;
+    width: min(100%, 11rem);
+}
+
+.cube-lab__form input,
+.cube-lab__form select,
+.cube-lab__form button {
+    min-height: 2.75rem;
+}
+
+.cube-lab__form [data-clear-cubes] {
+    background: var(--surface);
+    color: var(--ink);
+    border: 1px solid var(--line);
+    border-radius: 6px;
+    padding: 0.5rem 0.75rem;
+    cursor: pointer;
+}
+
+.cube-lab__status {
+    min-height: 1.5em;
+    margin-block: 0.5rem;
+}
+
+.cube-lab__tables {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 25rem), 1fr));
+    align-items: start;
+    gap: 1.25rem;
+}
+
+.cube-lab__tables td:not(:first-child) {
+    text-align: right;
+    font-variant-numeric: tabular-nums;
+    overflow-wrap: anywhere;
+}

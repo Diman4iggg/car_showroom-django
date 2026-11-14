@@ -2,10 +2,14 @@ from django.contrib import messages
 from django.contrib.auth.decorators import login_required
 from django.contrib.auth.decorators import user_passes_test
 from django.core.paginator import Paginator
+from django.http import JsonResponse
 from django.shortcuts import get_object_or_404, redirect, render
+from django.templatetags.static import static
 from django.utils import timezone
+from django.views.decorators.http import require_http_methods
 
-from .forms import ReviewForm, VacancyForm
+from .forms import ContactEmployeeForm, ReviewForm, VacancyForm
+from .series_lab import DEFAULT_TERMS, TERM_OPTIONS, series_branches
 from .models import (
     CompanyInfo,
     ContactEmployee,
@@ -55,6 +59,62 @@ def contacts(request):
     context = base_context()
     context['employees'] = ContactEmployee.objects.all()
     return render(request, 'core/contacts.html', context)
+
+
+def employee_table(request):
+    context = base_context()
+    if request.user.has_perm('core.add_contactemployee'):
+        context['employee_form'] = ContactEmployeeForm()
+    return render(request, 'core/employee_table.html', context)
+
+
+def tinker_photo(request):
+    return redirect(static('core/img/tinker.png'))
+
+
+def radio_lab(request):
+    return render(request, 'core/radio_lab.html', base_context())
+
+
+def cube_lab(request):
+    return render(request, 'core/cube_lab.html', base_context())
+
+
+def series_lab(request):
+    terms = {str(value): value for value in TERM_OPTIONS}.get(request.GET.get('terms'), DEFAULT_TERMS)
+    branches = series_branches(terms)
+    return render(request, 'core/series_lab.html', {
+        **base_context(),
+        'branches': branches,
+        'terms': terms,
+        'term_options': TERM_OPTIONS,
+    })
+
+
+def employee_data(employee):
+    return {
+        'id': employee.pk,
+        'name': employee.full_name,
+        'position': employee.position,
+        'description': employee.work_description,
+        'phone': employee.phone,
+        'email': employee.email,
+        'photo': employee.picture_url,
+    }
+
+
+@require_http_methods(['GET', 'POST'])
+def employee_table_data(request):
+    if request.method == 'GET':
+        return JsonResponse({'employees': [employee_data(employee) for employee in ContactEmployee.objects.all()]})
+
+    if not request.user.has_perm('core.add_contactemployee'):
+        return JsonResponse({'error': 'У вас нет права добавлять сотрудников.'}, status=403)
+
+    form = ContactEmployeeForm(request.POST)
+    if not form.is_valid():
+        return JsonResponse({'errors': dict(form.errors)}, status=400)
+    return JsonResponse({'employee': employee_data(form.save())}, status=201)
 
 
 def privacy(request):

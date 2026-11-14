@@ -1,0 +1,70 @@
+{% extends 'core/base.html' %}
+{% load static %}
+
+{% block title %}График ряда | CarShowroom{% endblock %}
+{% block heading %}Разложение логарифма в ряд{% endblock %}
+{% block extra_head %}
+    <link rel="stylesheet" href="{% static 'core/css/series-lab.css' %}">
+    <script src="{% static 'core/vendor/chartjs/chart.umd.min.js' %}" defer></script>
+    <script src="{% static 'core/js/series-lab.js' %}" defer></script>
+{% endblock %}
+
+{% block content %}
+    <section class="series-lab" aria-label="Вариант 11">
+        <p class="series-lab__formula">
+            F(x) = ln((x + 1) / (x − 1)) <span>|x| &gt; 1</span>
+        </p>
+        <form method="get" class="series-lab__actions">
+            <label for="series-terms">Число членов ряда (n)</label>
+            <select id="series-terms" name="terms">
+                {% for value in term_options %}
+                    <option value="{{ value }}"{% if value == terms %} selected{% endif %}>{{ value }}</option>
+                {% endfor %}
+            </select>
+            <button class="button button--small" type="submit">Построить</button>
+            <button class="button button--small" type="button" data-series-replay hidden>Повторить анимацию</button>
+            <button class="button button--small" type="button" data-series-download disabled>Скачать PNG</button>
+        </form>
+
+        <figure class="series-lab__figure">
+            <div class="series-lab__plot">
+                <canvas id="series-chart" role="img" aria-label="Сравнение точного логарифма и суммы ряда" aria-describedby="series-caption">
+                    Значения приведены в таблице ниже.
+                </canvas>
+            </div>
+            <figcaption id="series-caption">В интервале [−1; 1] функция не определена. n = {{ terms }}.</figcaption>
+            <p data-series-error role="status" hidden>График не загрузился. Значения доступны в таблице.</p>
+            <noscript><p>Для графика нужен JavaScript. Значения доступны в таблице.</p></noscript>
+        </figure>
+
+        <details>
+            <summary>Таблица значений</summary>
+            <div class="series-lab__table" tabindex="0" role="region" aria-label="Значения для обеих ветвей">
+                <table>
+                    <caption>Те же точки, что и на графике</caption>
+                    <thead>
+                        <tr>
+                            <th scope="col" class="numeric">x</th>
+                            <th scope="col" class="numeric">F(x), ряд</th>
+                            <th scope="col" class="numeric">n</th>
+                            <th scope="col" class="numeric">Math F(x)</th>
+                        </tr>
+                    </thead>
+                    {% for branch in branches %}
+                        <tbody>
+                            {% for point in branch %}
+                                <tr>
+                                    <th scope="row" class="numeric">{{ point.x|floatformat:2 }}</th>
+                                    <td class="numeric">{{ point.series|floatformat:6 }}</td>
+                                    <td class="numeric">{{ terms }}</td>
+                                    <td class="numeric">{{ point.exact|floatformat:6 }}</td>
+                                </tr>
+                            {% endfor %}
+                        </tbody>
+                    {% endfor %}
+                </table>
+            </div>
+        </details>
+    </section>
+    {{ branches|json_script:"series-points" }}
+{% endblock %}

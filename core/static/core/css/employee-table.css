@@ -1,0 +1,135 @@
+.employee-table__toolbar,
+.employee-table__actions {
+    display: flex;
+    align-items: end;
+    flex-wrap: wrap;
+    gap: 12px;
+}
+
+.employee-table__toolbar {
+    justify-content: space-between;
+    margin-bottom: 24px;
+}
+
+.employee-table [hidden] {
+    display: none;
+}
+
+.employee-table__toolbar form {
+    flex: 0 1 360px;
+    min-width: 0;
+}
+
+.employee-table label {
+    display: block;
+    margin-bottom: 4px;
+}
+
+.employee-table :is(input:not([type="checkbox"]), textarea) {
+    width: 100%;
+    padding: 8px 10px;
+    border: 1px solid var(--line);
+    border-radius: 4px;
+    background: var(--surface);
+    color: var(--ink);
+}
+
+.employee-table input[type="search"] {
+    flex: 1 1 130px;
+    min-width: 0;
+    width: auto;
+}
+
+.employee-table [aria-invalid="true"] {
+    border-color: #cf595f;
+    background: #fff1f2;
+    color: #49151b;
+}
+
+.employee-table .button:disabled {
+    opacity: 0.55;
+    cursor: not-allowed;
+}
+
+.employee-table__form,
+.employee-table__details {
+    padding-block: 20px;
+    margin-block: 16px;
+    border-block: 1px solid var(--line);
+}
+
+.employee-table__fields {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(220px, 100%), 1fr));
+    gap: 16px;
+}
+
+.employee-table__loader:not([hidden]) {
+    display: grid;
+    place-items: center;
+}
+
+.employee-table .preloader-stage {
+    transform: scale(0.55);
+    margin-block: -38px;
+}
+
+.employee-table th button {
+    padding: 0;
+    border: 0;
+    background: transparent;
+    color: inherit;
+    font-weight: inherit;
+    text-align: left;
+}
+
+.employee-table th button span {
+    display: inline-block;
+    min-width: 1em;
+}
+
+.employee-table tbody tr {
+    cursor: pointer;
+}
+
+.employee-table tbody tr.is-selected {
+    background: var(--accent-light);
+}
+
+.employee-table .employee-table__person {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    min-width: 170px;
+}
+
+.employee-table__person img {
+    width: 42px;
+    height: 42px;
+    border-radius: 50%;
+    object-fit: cover;
+}
+
+.employee-table__details img {
+    width: 96px;
+    height: 96px;
+    border-radius: 6px;
+    object-fit: cover;
+}
+
+.employee-table :is(td, dd) {
+    overflow-wrap: anywhere;
+}
+
+.employee-table__selected {
+    margin-top: 12px;
+    color: var(--muted);
+}
+
+.employee-table__details dt {
+    font-weight: 700;
+}
+
+.employee-table__details dd {
+    margin: 0 0 12px;
+}

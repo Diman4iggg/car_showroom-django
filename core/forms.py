@@ -1,6 +1,30 @@
 from django import forms
+from django.core.validators import RegexValidator, URLValidator
 
-from .models import Review, Vacancy
+from .models import ContactEmployee, Review, Vacancy
+
+
+class ContactEmployeeForm(forms.ModelForm):
+    phone = forms.CharField(
+        label='Телефон', max_length=30, widget=forms.TextInput(attrs={'type': 'tel'}),
+        validators=[RegexValidator(
+            r'\A(?:\+375\s*(?:\([0-9]{2}\)|[0-9]{2})|8\s*(?:\(0?[0-9]{2}\)|0?[0-9]{2}))[\s-]*[0-9](?:[\s-]*[0-9]){6}\Z',
+            'Введите белорусский номер, например +375 (29) 111-22-33.',
+        )],
+    )
+    photo_url = forms.CharField(
+        label='URL фотографии', max_length=200, widget=forms.URLInput,
+        validators=[
+            RegexValidator(r'\Ahttps?://[^/?#\s]+/[^?#\s]*\.(?:php|html)\Z',
+                           'URL должен начинаться с http:// или https:// и заканчиваться на .php или .html.'),
+            URLValidator(schemes=['http', 'https']),
+        ],
+    )
+
+    class Meta:
+        model = ContactEmployee
+        fields = ('full_name', 'position', 'work_description', 'phone', 'email', 'photo_url')
+        widgets = {'work_description': forms.Textarea(attrs={'rows': 3, 'maxlength': 1000})}
 
 
 class VacancyForm(forms.ModelForm):

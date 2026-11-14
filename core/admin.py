@@ -10,8 +10,17 @@ from .models import (
     PrivacyPolicy,
     PromoCode,
     Review,
+    SliderSettings,
     Vacancy,
 )
+
+
+@admin.register(SliderSettings)
+class SliderSettingsAdmin(admin.ModelAdmin):
+    fields = ('delay', 'loop', 'navs', 'pags', 'auto', 'stop_mouse_hover')
+
+    def has_add_permission(self, request):
+        return super().has_add_permission(request) and not SliderSettings.objects.exists()
 
 
 class CompanyHistoryEventInline(admin.TabularInline):

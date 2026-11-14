@@ -1,0 +1,76 @@
+{% extends 'core/base.html' %}
+{% load static %}
+
+{% block title %}Таблица сотрудников | CarShowroom{% endblock %}
+{% block heading %}Таблица сотрудников{% endblock %}
+{% block extra_head %}
+    <link rel="stylesheet" href="{% static 'core/css/animation.css' %}">
+    <link rel="stylesheet" href="{% static 'core/css/employee-table.css' %}">
+    <script src="{% static 'core/js/employee-table.js' %}" defer></script>
+{% endblock %}
+
+{% block content %}
+    <section class="employee-table" data-employee-table data-url="{% url 'core:employee_table_data' %}">
+        <div class="employee-table__toolbar">
+            <form data-search role="search">
+                <label for="employee-query">Поиск сотрудников</label>
+                <div class="employee-table__actions">
+                    <input id="employee-query" type="search" name="query">
+                    <button class="button button--small" type="submit">Найти</button>
+                </div>
+            </form>
+            <div class="employee-table__actions">
+                <button class="button button--small" type="button" data-award disabled>Премировать</button>
+                {% if employee_form %}
+                    <button class="button button--small" type="button" data-add aria-controls="employee-create" aria-expanded="false">Добавить</button>
+                {% endif %}
+            </div>
+        </div>
+
+        {% if employee_form %}
+            <form id="employee-create" class="employee-table__form" data-create hidden>
+                {% csrf_token %}
+                <div class="employee-table__fields">
+                    {% for field in employee_form %}
+                        <div>{{ field.label_tag }}{{ field }}</div>
+                    {% endfor %}
+                </div>
+                <p data-validation role="status"></p>
+                <button class="button button--small" type="submit" disabled>Добавить в таблицу</button>
+            </form>
+        {% endif %}
+
+        <p data-status role="status"></p>
+        <button class="button button--small" type="button" data-retry hidden>Повторить загрузку</button>
+        <div class="employee-table__loader" data-loader role="status" hidden>
+            {% include 'core/includes/disc_preloader.html' %}
+            <span class="visually-hidden">Загрузка данных</span>
+        </div>
+
+        <div class="table-scroll" role="region" aria-label="Сотрудники автосалона" tabindex="0">
+            <table data-grid>
+                <caption>Контакты команды CarShowroom</caption>
+                <thead>
+                    <tr>
+                        <th scope="col">Выбор</th>
+                        <th scope="col"><button type="button" data-sort="name">ФИО и фото <span aria-hidden="true"></span></button></th>
+                        <th scope="col"><button type="button" data-sort="position">Должность <span aria-hidden="true"></span></button></th>
+                        <th scope="col"><button type="button" data-sort="description">Описание работы <span aria-hidden="true"></span></button></th>
+                        <th scope="col"><button type="button" data-sort="phone">Телефон <span aria-hidden="true"></span></button></th>
+                        <th scope="col"><button type="button" data-sort="email">Почта <span aria-hidden="true"></span></button></th>
+                    </tr>
+                </thead>
+                <tbody data-rows></tbody>
+            </table>
+        </div>
+        <nav class="employee-table__actions" data-pages aria-label="Страницы сотрудников">
+            <button type="button" class="button button--small" data-prev aria-label="Предыдущая страница">&#8592;</button>
+            <span data-page-label></span>
+            <button type="button" class="button button--small" data-next aria-label="Следующая страница">&#8594;</button>
+        </nav>
+        <p class="employee-table__selected" data-selected role="status"></p>
+        <section class="employee-table__details" data-details aria-label="Карточка сотрудника" hidden></section>
+        <p data-award-result role="status"></p>
+        <noscript><p>Для интерактивной таблицы нужен JavaScript. <a href="{% url 'core:contacts' %}">Смотреть контакты</a>.</p></noscript>
+    </section>
+{% endblock %}

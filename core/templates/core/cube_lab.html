@@ -1,0 +1,50 @@
+{% extends 'core/base.html' %}
+{% load static %}
+
+{% block title %}Кубики | CarShowroom{% endblock %}
+{% block heading %}Кубики{% endblock %}
+{% block extra_head %}
+    <link rel="stylesheet" href="{% static 'core/css/cube-lab.css' %}">
+    <script src="{% static 'core/js/cube-lab.js' %}" defer></script>
+{% endblock %}
+
+{% block content %}
+    <div class="cube-lab" data-cube-lab hidden>
+        <fieldset class="cube-lab__modes">
+            <legend>Способ наследования</legend>
+            <label><input type="radio" name="cube-mode" value="prototype" checked> Прототипы</label>
+            <label><input type="radio" name="cube-mode" value="class"> class / extends</label>
+        </fieldset>
+
+        <form class="cube-lab__form">
+            <label>Длина ребра, см
+                <input type="number" name="edge" min="0.01" max="1000" step="0.01" required>
+            </label>
+            <label>Цвет
+                <select name="color" required>
+                    <option value="red">Красный</option>
+                    <option value="yellow">Жёлтый</option>
+                    <option value="blue">Синий</option>
+                    <option value="green">Зелёный</option>
+                </select>
+            </label>
+            <button class="button" type="submit">Добавить кубик</button>
+            <button type="button" data-clear-cubes>Очистить массив</button>
+        </form>
+        <p class="cube-lab__status" role="status"></p>
+
+        <div class="cube-lab__tables">
+            <table>
+                <caption>Кубики в массиве</caption>
+                <thead><tr><th scope="col">Цвет</th><th scope="col">Ребро, см</th><th scope="col">Объём, см³</th></tr></thead>
+                <tbody data-cube-items></tbody>
+            </table>
+            <table>
+                <caption>Итоги по цветам</caption>
+                <thead><tr><th scope="col">Цвет</th><th scope="col">Количество</th><th scope="col">Объём, см³</th></tr></thead>
+                <tbody data-cube-result></tbody>
+            </table>
+        </div>
+    </div>
+    <noscript><p>Для расчёта кубиков нужен JavaScript.</p></noscript>
+{% endblock %}

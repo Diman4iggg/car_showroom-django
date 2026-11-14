@@ -1,0 +1,10 @@
+<dialog class="age-check" data-age-check aria-labelledby="age-check-title">
+    <h2 id="age-check-title">Проверка возраста</h2>
+    <form data-age-form>
+        <label for="age-birth-date">Дата рождения</label>
+        <input id="age-birth-date" name="birth_date" type="date" min="0001-01-01" required autofocus aria-describedby="age-check-result">
+        <button type="submit" class="button button--small">Проверить</button>
+    </form>
+    <p id="age-check-result" data-age-result role="status"></p>
+    <button type="button" class="button button--small" data-age-continue hidden>Продолжить</button>
+</dialog>

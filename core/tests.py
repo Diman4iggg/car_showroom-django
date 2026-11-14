@@ -10,7 +10,107 @@ from django.urls import reverse
 from django.utils import timezone
 
 from .forms import ReviewForm
+from .series_lab import logarithm_series, series_branches
 from .models import CompanyHistoryEvent, CompanyInfo, ContactEmployee, FAQ, NewsArticle, PrivacyPolicy, PromoCode, Review, Vacancy
+
+
+class AgeCheckTests(TestCase):
+    def test_shared_layout_renders_birth_date_dialog_and_reopen_button(self):
+        response = self.client.get(reverse('core:contacts'))
+        self.assertContains(response, 'core/js/age-check.js')
+        self.assertContains(response, 'type="date" min="0001-01-01" required')
+        self.assertContains(response, 'data-open-age-check')
+
+
+class RadioLabTests(TestCase):
+    def test_radio_lab_exposes_builder_and_preview(self):
+        response = self.client.get(reverse('core:radio_lab'))
+        self.assertContains(response, 'core/js/radio-lab.js')
+        self.assertContains(response, 'type="checkbox" data-add-radio')
+        self.assertContains(response, 'data-preview')
+
+
+class CubeLabTests(TestCase):
+    def test_cube_lab_exposes_both_modes_and_result_tables(self):
+        url = reverse('core:cube_lab')
+        response = self.client.get(url)
+        self.assertContains(response, f'href="{url}"')
+        self.assertContains(response, 'core/js/cube-lab.js')
+        self.assertContains(response, 'value="prototype"')
+        self.assertContains(response, 'value="class"')
+        self.assertContains(response, 'data-cube-items')
+        self.assertContains(response, 'data-cube-result')
+
+
+class SeriesLabTests(TestCase):
+    def test_series_converges_on_both_branches(self):
+        for x in (-2, 2):
+            with self.subTest(x=x):
+                point = next(point for branch in series_branches(32) for point in branch if point['x'] == x)
+                self.assertAlmostEqual(logarithm_series(x, 1), 2 / x)
+                self.assertAlmostEqual(point['series'], point['exact'], places=12)
+
+    def test_chart_and_table_use_points_outside_the_undefined_interval(self):
+        response = self.client.get(reverse('core:series_lab'), {'terms': '8'})
+        left, right = response.context['branches']
+        self.assertEqual(response.context['terms'], 8)
+        self.assertEqual((len(left), len(right)), (80, 80))
+        self.assertTrue(all(point['x'] < -1 for point in left))
+        self.assertTrue(all(point['x'] > 1 for point in right))
+        self.assertContains(response, 'id="series-points" type="application/json"')
+        self.assertContains(response, 'chart.umd.min.js')
+        self.assertContains(response, 'data-series-replay')
+        self.assertContains(response, 'data-series-download')
+
+    def test_unknown_term_count_falls_back_to_default(self):
+        response = self.client.get(reverse('core:series_lab'), {'terms': '-3'})
+        self.assertEqual(response.context['terms'], 4)
+
+
+class EmployeeTableTests(TestCase):
+    valid_data = {
+        'full_name': 'Иванов Иван',
+        'position': 'Консультант',
+        'work_description': 'Помогает выбрать автомобиль',
+        'phone': '+375 (29) 111-22-33',
+        'email': 'ivanov@example.com',
+        'photo_url': 'https://example.com/photo.php',
+    }
+
+    def test_public_table_loads_contacts_but_cannot_add_them(self):
+        employee = ContactEmployee.objects.create(**self.valid_data)
+        table = self.client.get(reverse('core:employee_table'))
+        self.assertContains(table, 'data-employee-table')
+        self.assertNotContains(table, 'data-create')
+
+        url = reverse('core:employee_table_data')
+        data = self.client.get(url).json()['employees']
+        self.assertEqual([row['id'] for row in data], [employee.pk])
+        self.assertEqual(data[0]['photo'], employee.photo_url)
+        self.assertEqual(self.client.post(url, self.valid_data).status_code, 403)
+        self.assertEqual(ContactEmployee.objects.count(), 1)
+
+    def test_admin_can_add_each_supported_phone_format(self):
+        user = User.objects.create_superuser('contacts-admin', 'admin@example.com', 'test-password')
+        self.client.force_login(user)
+        self.assertContains(self.client.get(reverse('core:employee_table')), 'data-create')
+        url = reverse('core:employee_table_data')
+        for phone in ('80291112233', '8 (029) 1112233', '+375 (29) 111-22-33', '+375 (29) 111 22 33'):
+            with self.subTest(phone=phone):
+                response = self.client.post(url, {**self.valid_data, 'phone': phone})
+                self.assertEqual(response.status_code, 201, response.content)
+                self.assertEqual(response.json()['employee']['phone'], phone)
+        self.assertEqual(ContactEmployee.objects.count(), 4)
+
+    def test_admin_cannot_save_invalid_phone_or_photo_url(self):
+        user = User.objects.create_superuser('contacts-admin', 'admin@example.com', 'test-password')
+        self.client.force_login(user)
+        response = self.client.post(reverse('core:employee_table_data'), {
+            **self.valid_data, 'phone': '1234', 'photo_url': 'example.com/photo.html',
+        })
+        self.assertEqual(response.status_code, 400)
+        self.assertEqual(set(response.json()['errors']), {'phone', 'photo_url'})
+        self.assertFalse(ContactEmployee.objects.exists())
 
 
 class ReviewFormTests(TestCase):

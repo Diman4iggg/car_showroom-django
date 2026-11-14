@@ -1,5 +1,7 @@
 from django.db import models
 
+from .catalog_photos import MODEL_PHOTOS
+
 
 class CarCategory(models.Model):
     name = models.CharField(max_length=100, unique=True, verbose_name='Название')
@@ -85,3 +87,11 @@ class Car(models.Model):
 
     def __str__(self):
         return f'{self.manufacturer} {self.name} ({self.year})'
+
+    @property
+    def model_photo(self):
+        if self.image:
+            return None
+        make = self.manufacturer.name.strip().casefold()
+        model = self.name.strip().casefold().removeprefix(f'{make} ')
+        return MODEL_PHOTOS.get((make, model, self.year))

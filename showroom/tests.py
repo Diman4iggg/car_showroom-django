@@ -8,7 +8,7 @@ from django.urls import reverse
 from django.utils import timezone
 
 from accounts.models import UserProfile
-from core.models import NewsArticle
+from core.models import NewsArticle, SliderSettings
 from sales.models import Client, Order, OrderItem
 from .models import Car, CarCategory, Manufacturer
 
@@ -28,6 +28,93 @@ def create_car(name='Camry', price=Decimal('100000.00'), stock=2):
 
 
 class CatalogViewTests(TestCase):
+    def test_home_includes_the_scroll_arrival_scene(self):
+        response = self.client.get(reverse('showroom:index'))
+        self.assertContains(response, 'data-showroom-arrival')
+        self.assertContains(response, 'core/img/arrival-car.webp')
+        self.assertContains(response, 'core/img/arrival-people.webp')
+        self.assertContains(response, 'core/js/showroom-arrival.js')
+
+    @patch('showroom.views.get_exchange_rates', return_value={'ok': False})
+    def test_catalog_uses_model_photo_only_when_vehicle_has_no_upload(self, _rates):
+        car = create_car()
+        car.year = 2023
+        car.save(update_fields=['year'])
+        url = reverse('showroom:index')
+        self.assertContains(self.client.get(url), 'core/img/cars/toyota-camry.jpg')
+        response = self.client.get(url)
+        self.assertContains(response, 'core/js/car-tilt.js')
+        self.assertContains(response, 'class="car-card-slot" data-car-tilt')
+        detail = self.client.get(reverse('showroom:car_detail', args=[car.pk]))
+        self.assertContains(detail, 'core/img/cars/toyota-camry.jpg')
+        self.assertContains(detail, 'CC BY-SA 4.0')
+
+        car.image = 'cars/custom-camry.jpg'
+        car.save(update_fields=['image'])
+        response = self.client.get(url)
+        self.assertContains(response, 'cars/custom-camry.jpg')
+        self.assertNotContains(response, 'core/img/cars/toyota-camry.jpg')
+
+    @patch('showroom.views.get_exchange_rates', return_value={'ok': False})
+    def test_catalog_paginates_filtered_and_sorted_results(self, _rates):
+        matches = [
+            create_car(name=f'City {i}', price=Decimal(10000 + i)) for i in range(7)
+        ]
+        create_car(name='Other model')
+        filters = {'q': 'City', 'sort': 'price_desc', 'min_price': '10000'}
+        url = reverse('showroom:index')
+        ordered = list(reversed(matches))
+
+        for number, expected in enumerate((ordered[:3], ordered[3:6], ordered[6:]), 1):
+            with self.subTest(page=number):
+                response = self.client.get(url, {**filters, 'page': number})
+                self.assertEqual(response.context['cars'], expected)
+                self.assertEqual(response.context['catalog_page'].paginator.count, 7)
+                self.assertContains(response, f'aria-current="page" aria-label="Страница {number}"')
+
+        response = self.client.get(url, {**filters, 'page': 2})
+        self.assertContains(response, 'q=City&amp;sort=price_desc&amp;min_price=10000&amp;page=3#catalog')
+
+    @patch('showroom.views.get_exchange_rates', return_value={'ok': False})
+    def test_catalog_handles_invalid_page_and_empty_results(self, _rates):
+        car = create_car()
+        url = reverse('showroom:index')
+        self.assertEqual(self.client.get(url, {'page': 'bad'}).context['cars'], [car])
+        empty = self.client.get(url, {'q': 'no matching vehicle', 'page': 9})
+        self.assertEqual(empty.status_code, 200)
+        self.assertNotContains(empty, 'catalog-pagination')
+        self.assertContains(empty, 'Ничего не найдено')
+
+    @patch('showroom.views.get_exchange_rates', return_value={'ok': False})
+    def test_homepage_renders_default_slider_without_creating_settings(self, _rates):
+        response = self.client.get(reverse('showroom:index'))
+
+        self.assertContains(response, 'data-delay="5"')
+        self.assertContains(response, 'data-auto="true"')
+        self.assertContains(response, 'data-stop-mouse-hover="true"')
+        self.assertContains(response, '<figure data-slide', count=3)
+        self.assertContains(response, 'core/img/banner-promotions.png')
+        self.assertContains(response, f'href="{reverse("core:promo_codes")}"')
+        self.assertFalse(SliderSettings.objects.exists())
+
+    @patch('showroom.views.get_exchange_rates', return_value={'ok': False})
+    def test_admin_can_save_slider_settings_used_on_homepage(self, _rates):
+        user = User.objects.create_superuser('slider-admin', 'slider@example.com', 'test-password')
+        self.client.force_login(user)
+        add_url = reverse('admin:core_slidersettings_add')
+
+        invalid = self.client.post(add_url, {'delay': 0})
+        self.assertTrue(invalid.context['adminform'].form.errors['delay'])
+        self.assertFalse(SliderSettings.objects.exists())
+        saved = self.client.post(add_url, {'delay': 2, 'loop': 'on', 'pags': 'on'})
+
+        self.assertEqual(saved.status_code, 302)
+        self.assertEqual(self.client.get(add_url).status_code, 403)
+        response = self.client.get(reverse('showroom:index'))
+        for attribute in ('delay="2"', 'loop="true"', 'navs="false"', 'pags="true"',
+                          'auto="false"', 'stop-mouse-hover="false"'):
+            self.assertContains(response, f'data-{attribute}')
+
     @patch('showroom.views.get_exchange_rates')
     def test_homepage_contains_css_animation_and_static_preloader(self, mocked_rates):
         mocked_rates.return_value = {'ok': False, 'error': 'offline'}
@@ -98,6 +185,8 @@ class CatalogViewTests(TestCase):
         self.assertContains(response, 'Comfortable family sedan')
         self.assertContains(response, 'itemscope')
         self.assertContains(response, 'itemprop="name"')
+        self.assertContains(response, 'core/js/car-speech.js')
+        self.assertContains(response, 'data-speech-toggle hidden')
 
     def test_car_detail_returns_404_for_unavailable_car(self):
         car = create_car()

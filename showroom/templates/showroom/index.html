@@ -4,7 +4,12 @@
 {% block heading %}Автосалон CarShowroom{% endblock %}
 {% block extra_head %}
     <link rel="stylesheet" href="{% static 'core/css/home.css' %}">
+    <link rel="stylesheet" href="{% static 'core/css/catalog.css' %}">
     <link rel="stylesheet" href="{% static 'core/css/animation.css' %}">
+    <link rel="stylesheet" href="{% static 'core/css/showroom-arrival.css' %}">
+    <script src="{% static 'core/js/offer-slider.js' %}" defer></script>
+    <script src="{% static 'core/js/car-tilt.js' %}" defer></script>
+    <script src="{% static 'core/js/showroom-arrival.js' %}" defer></script>
 {% endblock %}
 {% block content %}
     <header class="catalog-intro">
@@ -18,21 +23,13 @@
 
     {% include 'showroom/includes/brand_animation.html' %}
 
-    <section class="offers" aria-labelledby="advertising-title">
-        <h2 id="advertising-title" class="visually-hidden">Предложения автосалона</h2>
-        <a href="#catalog" aria-label="Автомобили для тест-драйва">
-            <img src="{% static 'core/img/banner-test-drive.png' %}" alt="Запись на тест-драйв автомобилей CarShowroom" width="2172" height="724">
-        </a>
-        <a href="#catalog" aria-label="Предложения автомобилей в кредит">
-            <img src="{% static 'core/img/banner-credit.png' %}" alt="Покупка автомобиля в кредит" width="2172" height="724">
-        </a>
-    </section>
+    {% include 'showroom/includes/offer_slider.html' %}
 
     <section class="catalog-section" aria-labelledby="catalog">
         <div class="section-heading">
             <div>
                 <p class="eyebrow">КАТАЛОГ</p>
-                <h2 id="catalog">Автомобили в наличии<span class="result-count">{{ cars|length }}</span></h2>
+                <h2 id="catalog">Автомобили в наличии<span class="result-count">{{ catalog_page.paginator.count }}</span></h2>
             </div>
             <a class="text-link" href="{% url 'core:contacts' %}">Поможем с выбором <span aria-hidden="true">↗</span></a>
         </div>
@@ -82,44 +79,77 @@
         {% if cars %}
             <ul class="car-grid">
                 {% for car in cars %}
-                    <li class="car-card">
-                        <a class="car-card__media" href="{% url 'showroom:car_detail' car.id %}" aria-label="Подробнее об автомобиле {{ car.name }}">
-                            {% if car.image %}
-                                <img src="{{ car.image.url }}" alt="{{ car.manufacturer.name }} {{ car.name }}" width="640" height="420" loading="lazy" decoding="async">
-                            {% else %}
-                                <div class="car-card__placeholder">
-                                    <span class="car-card__monogram" aria-hidden="true">{{ car.manufacturer.name|slice:":1" }}</span>
-                                    <span>Фотография пока не добавлена</span>
-                                </div>
-                            {% endif %}
-                            {% if car.stock %}
-                                <span class="stock-label">В наличии</span>
-                            {% else %}
-                                <span class="stock-label stock-label--empty">Нет на складе</span>
-                            {% endif %}
-                        </a>
-                        <div class="car-card__body">
-                            <p class="car-card__brand">{{ car.manufacturer.name }}</p>
-                            <h3><a href="{% url 'showroom:car_detail' car.id %}">{{ car.name }}</a></h3>
-                            <p class="car-card__specs">{{ car.year }} <span aria-hidden="true">·</span> {{ car.get_fuel_type_display }} <span aria-hidden="true">·</span> {{ car.category.name }}</p>
-                            <p class="car-card__price">{{ car.price|floatformat:"0g" }} <span>BYN</span></p>
-                            {% if exchange_rates.ok and car.price_usd and car.price_eur %}
-                                <p class="car-card__currency">≈ {{ car.price_usd|floatformat:"0g" }} USD / {{ car.price_eur|floatformat:"0g" }} EUR</p>
-                            {% endif %}
-                            <div class="car-card__actions">
-                                <a class="car-card__detail" href="{% url 'showroom:car_detail' car.id %}">Подробнее <span aria-hidden="true">↗</span></a>
-                                {% if request.user.is_authenticated and request.user.profile.role == 'client' and car.stock %}
-                                    <form method="post" action="{% url 'sales:cart_add' car.id %}">
-                                        {% csrf_token %}
-                                        <input type="hidden" name="quantity" value="1">
-                                        <button type="submit" class="button button--small">В корзину</button>
-                                    </form>
+                    <li class="car-card-slot" data-car-tilt>
+                        <article class="car-card">
+                            {% with photo=car.model_photo %}
+                                <a class="car-card__media" href="{% url 'showroom:car_detail' car.id %}" aria-label="Подробнее об автомобиле {{ car.name }}">
+                                    {% if car.image %}
+                                        <img src="{{ car.image.url }}" alt="{{ car.manufacturer.name }} {{ car.name }}" width="640" height="420" loading="lazy" decoding="async">
+                                    {% elif photo %}
+                                        <img src="{% static photo.path %}" alt="Иллюстрация модели {{ car.name }}" width="640" height="420" loading="lazy" decoding="async">
+                                        <span class="car-card__photo-label">Фото модели</span>
+                                    {% else %}
+                                        <div class="car-card__placeholder">
+                                            <span class="car-card__monogram" aria-hidden="true">{{ car.manufacturer.name|slice:":1" }}</span>
+                                            <span>Фотография пока не добавлена</span>
+                                        </div>
+                                    {% endif %}
+                                    {% if car.stock %}
+                                        <span class="stock-label">В наличии</span>
+                                    {% else %}
+                                        <span class="stock-label stock-label--empty">Нет на складе</span>
+                                    {% endif %}
+                                </a>
+                            {% endwith %}
+                            <div class="car-card__body">
+                                <p class="car-card__brand">{{ car.manufacturer.name }}</p>
+                                <h3><a href="{% url 'showroom:car_detail' car.id %}">{{ car.name }}</a></h3>
+                                <p class="car-card__specs">{{ car.year }} <span aria-hidden="true">·</span> {{ car.get_fuel_type_display }} <span aria-hidden="true">·</span> {{ car.category.name }}</p>
+                                <p class="car-card__price">{{ car.price|floatformat:"0g" }} <span>BYN</span></p>
+                                {% if exchange_rates.ok and car.price_usd and car.price_eur %}
+                                    <p class="car-card__currency">≈ {{ car.price_usd|floatformat:"0g" }} USD / {{ car.price_eur|floatformat:"0g" }} EUR</p>
                                 {% endif %}
+                                <div class="car-card__actions">
+                                    <a class="car-card__detail" href="{% url 'showroom:car_detail' car.id %}">Подробнее <span aria-hidden="true">↗</span></a>
+                                    {% if request.user.is_authenticated and request.user.profile.role == 'client' and car.stock %}
+                                        <form method="post" action="{% url 'sales:cart_add' car.id %}">
+                                            {% csrf_token %}
+                                            <input type="hidden" name="quantity" value="1">
+                                            <button type="submit" class="button button--small">В корзину</button>
+                                        </form>
+                                    {% endif %}
+                                </div>
                             </div>
-                        </div>
+                        </article>
                     </li>
                 {% endfor %}
             </ul>
+            {% if catalog_page.has_other_pages %}
+                <nav class="catalog-pagination" aria-label="Страницы каталога">
+                    <p>Показано <strong>{{ catalog_page.start_index }}{% if catalog_page.start_index != catalog_page.end_index %}–{{ catalog_page.end_index }}{% endif %}</strong> из {{ catalog_page.paginator.count }}</p>
+                    <div class="catalog-pagination__pages">
+                        {% if catalog_page.has_previous %}
+                            <a class="catalog-pagination__arrow" href="{% querystring page=catalog_page.previous_page_number %}#catalog" rel="prev" aria-label="Предыдущая страница">&#8249;</a>
+                        {% else %}
+                            <span class="catalog-pagination__arrow" aria-hidden="true">&#8249;</span>
+                        {% endif %}
+                        <div class="catalog-pagination__numbers">
+                            {% for number in catalog_page.paginator.page_range %}
+                                {% if number == catalog_page.number %}
+                                    <span aria-current="page" aria-label="Страница {{ number }}">{{ number }}</span>
+                                {% else %}
+                                    <a href="{% querystring page=number %}#catalog" aria-label="Страница {{ number }}">{{ number }}</a>
+                                {% endif %}
+                            {% endfor %}
+                        </div>
+                        {% if catalog_page.has_next %}
+                            <a class="catalog-pagination__arrow" href="{% querystring page=catalog_page.next_page_number %}#catalog" rel="next" aria-label="Следующая страница">&#8250;</a>
+                        {% else %}
+                            <span class="catalog-pagination__arrow" aria-hidden="true">&#8250;</span>
+                        {% endif %}
+                    </div>
+                </nav>
+            {% endif %}
         {% else %}
             <div class="catalog-empty">
                 <h3>Ничего не найдено</h3>
@@ -128,6 +158,8 @@
             </div>
         {% endif %}
     </section>
+
+    {% include 'showroom/includes/showroom_arrival.html' %}
 
     {% if latest_article %}
         <section class="latest-news" aria-labelledby="latest-news-title">
@@ -187,9 +219,6 @@
         {% endif %}
     </section>
     <div class="page-preloader" role="img" aria-label="Прелоадер: два круга вращаются вокруг горизонтальной и вертикальной осей">
-        <div class="preloader-stage" aria-hidden="true">
-            <div class="preloader-disc preloader-disc--one"></div>
-            <div class="preloader-disc preloader-disc--two"></div>
-        </div>
+        {% include 'core/includes/disc_preloader.html' %}
     </div>
 {% endblock %}
