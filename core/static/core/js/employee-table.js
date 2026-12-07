@@ -1,10 +1,10 @@
 const employeePhone = /^(?:\+375\s*(?:\([0-9]{2}\)|[0-9]{2})|8\s*(?:\(0?[0-9]{2}\)|0?[0-9]{2}))[\s-]*[0-9](?:[\s-]*[0-9]){6}$/u;
 
 function isEmployeePhotoUrl(value) {
-    if (!/^https?:\/\/[^/?#\s]+\/[^?#\s]*\.(?:php|html)$/u.test(value)) return false;
+    if (!/^https?:\/\/[^/?#\s]+\/[^?#\s]*\.(?:php|html|png)$/u.test(value)) return false;
     try {
         const url = new URL(value);
-        return /\.(?:php|html)$/u.test(url.pathname) && !url.search && !url.hash;
+        return /\.(?:php|html|png)$/u.test(url.pathname) && !url.search && !url.hash;
     } catch {
         return false;
     }
@@ -199,7 +199,7 @@ class EmployeeTable {
         const { phone, photo_url: photoUrl } = this.form.elements;
         const checks = [
             [phone, employeePhone.test(phone.value.trim()), "Телефон: допустим формат +375 (29) 111-22-33."],
-            [photoUrl, isEmployeePhotoUrl(photoUrl.value.trim()), "URL: нужен http(s):// и окончание .php или .html."],
+            [photoUrl, isEmployeePhotoUrl(photoUrl.value.trim()), "URL: нужен http(s):// и окончание .php, .html или .png."],
         ];
         const messages = [];
         for (const [field, valid, message] of checks) {

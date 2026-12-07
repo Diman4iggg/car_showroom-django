@@ -4,10 +4,13 @@ from decimal import Decimal
 from django.contrib import messages
 from django.contrib.auth.decorators import login_required
 from django.core.paginator import Paginator
+from django.http import JsonResponse
 from django.shortcuts import get_object_or_404, redirect, render
+from django.views.decorators.http import require_POST
 
 from core.models import NewsArticle, PartnerCompany, SliderSettings
 from integrations.services import get_exchange_rates
+from .forms import SliderDelayForm
 from .models import Car, CarCategory
 from sales.models import Client, Order, OrderItem
 
@@ -67,10 +70,11 @@ def index(request):
     exchange_rates = get_exchange_rates()
     add_currency_prices(cars, exchange_rates)
 
+    slider_settings = SliderSettings.objects.first() or SliderSettings()
     context = {
         'cars': cars,
         'catalog_page': catalog_page,
-        'slider_settings': SliderSettings.objects.first() or SliderSettings(),
+        'slider_settings': slider_settings,
         'latest_article': NewsArticle.objects.filter(is_published=True).order_by('-published_at', '-created_at').first(),
         'partners': PartnerCompany.objects.filter(is_active=True),
         'exchange_rates': exchange_rates,
@@ -81,7 +85,25 @@ def index(request):
         'max_price': max_price,
         'sort': sort,
     }
+    if request.user.is_active and request.user.is_superuser:
+        context['slider_delay_form'] = SliderDelayForm(
+            initial={'delay': slider_settings.delay}, auto_id='slider_%s',
+        )
     return render(request, 'showroom/index.html', context)
+
+
+@require_POST
+def update_slider_delay(request):
+    if not (request.user.is_active and request.user.is_superuser):
+        return JsonResponse({'error': 'Только администратор может менять задержку.'}, status=403)
+
+    form = SliderDelayForm(request.POST)
+    if not form.is_valid():
+        return JsonResponse({'error': form.errors['delay'][0]}, status=400)
+
+    delay = form.cleaned_data['delay']
+    SliderSettings.objects.update_or_create(pk=1, defaults={'delay': delay})
+    return JsonResponse({'delay': delay})
 
 
 def car_detail(request, car_id):

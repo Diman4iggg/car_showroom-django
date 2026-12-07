@@ -102,6 +102,17 @@ class EmployeeTableTests(TestCase):
                 self.assertEqual(response.json()['employee']['phone'], phone)
         self.assertEqual(ContactEmployee.objects.count(), 4)
 
+    def test_admin_can_add_employee_with_direct_local_png_url(self):
+        user = User.objects.create_superuser('png-admin', 'admin@example.com', 'test-password')
+        self.client.force_login(user)
+        photo_url = 'http://127.0.0.1:8002/static/core/img/contact-sales-consultant.png'
+        response = self.client.post(reverse('core:employee_table_data'), {
+            **self.valid_data, 'photo_url': photo_url,
+        })
+        self.assertEqual(response.status_code, 201, response.content)
+        self.assertEqual(response.json()['employee']['photo'], photo_url)
+        self.assertEqual(ContactEmployee.objects.get().photo_url, photo_url)
+
     def test_admin_cannot_save_invalid_phone_or_photo_url(self):
         user = User.objects.create_superuser('contacts-admin', 'admin@example.com', 'test-password')
         self.client.force_login(user)

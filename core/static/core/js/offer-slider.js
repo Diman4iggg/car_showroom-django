@@ -68,6 +68,34 @@ class OfferSlider {
         root.querySelector("[data-controls]").hidden = false;
     }
 
+    bindDelayForm(form) {
+        const input = form.elements.delay;
+        const submit = form.querySelector('[type="submit"]');
+        const status = form.querySelector("[data-delay-status]");
+        form.addEventListener("submit", async (event) => {
+            event.preventDefault();
+            const body = new FormData(form);
+            input.disabled = submit.disabled = true;
+            status.textContent = "";
+            try {
+                const response = await fetch(form.action, { method: "POST", body });
+                const result = await response.json();
+                if (!response.ok) {
+                    status.textContent = result.error || "Не удалось сохранить задержку.";
+                    return;
+                }
+                this.options.delay = result.delay;
+                this.resetTimer();
+                status.textContent = `Задержка сохранена: ${result.delay} с.`;
+            } catch {
+                status.textContent = "Не удалось сохранить задержку. Обновите страницу и попробуйте снова.";
+            } finally {
+                input.disabled = submit.disabled = false;
+            }
+        });
+        form.hidden = false;
+    }
+
     show(index) {
         const count = this.slides.length;
         this.index = this.options.loop
@@ -106,4 +134,8 @@ class OfferSlider {
     }
 }
 
-document.querySelectorAll("[data-slider]").forEach((root) => new OfferSlider(root));
+const delayForm = document.getElementById("slider-delay-form");
+document.querySelectorAll("[data-slider]").forEach((root) => {
+    const slider = new OfferSlider(root);
+    if (delayForm) slider.bindDelayForm(delayForm);
+});

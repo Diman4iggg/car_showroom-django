@@ -3,11 +3,10 @@ from decimal import Decimal
 from unittest.mock import patch
 
 from django.contrib.auth.models import User
-from django.test import TestCase
+from django.test import Client as TestClient, TestCase
 from django.urls import reverse
 from django.utils import timezone
 
-from accounts.models import UserProfile
 from core.models import NewsArticle, SliderSettings
 from sales.models import Client, Order, OrderItem
 from .models import Car, CarCategory, Manufacturer
@@ -196,6 +195,53 @@ class CatalogViewTests(TestCase):
         response = self.client.get(reverse('showroom:car_detail', args=[car.id]))
 
         self.assertEqual(response.status_code, 404)
+
+
+class SliderDelayTests(TestCase):
+    @classmethod
+    def setUpTestData(cls):
+        cls.admin = User.objects.create_superuser('delay-admin', password='test-password')
+        cls.staff = User.objects.create_user('delay-staff', is_staff=True)
+
+    @patch('showroom.views.get_exchange_rates', return_value={'ok': False})
+    def test_form_is_rendered_only_for_admin_and_updated_delay_survives_reload(self, _rates):
+        home = reverse('showroom:index')
+        self.assertNotContains(self.client.get(home), 'id="slider-delay-form"')
+        self.client.force_login(self.staff)
+        self.assertNotContains(self.client.get(home), 'id="slider-delay-form"')
+        self.client.force_login(self.admin)
+        self.assertContains(self.client.get(home), 'id="slider-delay-form"')
+        self.assertEqual(self.client.post(reverse('showroom:slider_delay'), {'delay': 3}).json(), {'delay': 3})
+        self.assertContains(self.client.get(home), 'data-delay="3"')
+
+    def test_guests_and_staff_cannot_post_delay(self):
+        url = reverse('showroom:slider_delay')
+        self.assertEqual(self.client.post(url, {'delay': 3}).status_code, 403)
+        self.client.force_login(self.staff)
+        self.assertEqual(self.client.post(url, {'delay': 3}).status_code, 403)
+        self.assertFalse(SliderSettings.objects.exists())
+
+    def test_invalid_delay_cannot_overwrite_existing_settings(self):
+        SliderSettings.objects.create(delay=7, loop=False, navs=False)
+        self.client.force_login(self.admin)
+        url = reverse('showroom:slider_delay')
+        self.assertEqual(self.client.get(url).status_code, 405)
+        for value in ('', '0', '3601', '2.5', 'text'):
+            with self.subTest(value=value):
+                self.assertEqual(self.client.post(url, {'delay': value}).status_code, 400)
+        self.assertEqual(SliderSettings.objects.get().delay, 7)
+        self.assertEqual(self.client.post(url, {'delay': 8}).status_code, 200)
+        settings = SliderSettings.objects.get()
+        self.assertEqual(settings.delay, 8)
+        self.assertFalse(settings.loop)
+        self.assertFalse(settings.navs)
+
+    def test_delay_requires_csrf_token_even_for_admin(self):
+        client = TestClient(enforce_csrf_checks=True)
+        client.force_login(self.admin)
+        response = client.post(reverse('showroom:slider_delay'), {'delay': 3})
+        self.assertEqual(response.status_code, 403)
+        self.assertFalse(SliderSettings.objects.exists())
 
 
 class BuyCarViewTests(TestCase):

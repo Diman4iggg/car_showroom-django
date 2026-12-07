@@ -15,8 +15,8 @@ class ContactEmployeeForm(forms.ModelForm):
     photo_url = forms.CharField(
         label='URL фотографии', max_length=200, widget=forms.URLInput,
         validators=[
-            RegexValidator(r'\Ahttps?://[^/?#\s]+/[^?#\s]*\.(?:php|html)\Z',
-                           'URL должен начинаться с http:// или https:// и заканчиваться на .php или .html.'),
+            RegexValidator(r'\Ahttps?://[^/?#\s]+/[^?#\s]*\.(?:php|html|png)\Z',
+                           'URL должен начинаться с http:// или https:// и заканчиваться на .php, .html или .png.'),
             URLValidator(schemes=['http', 'https']),
         ],
     )

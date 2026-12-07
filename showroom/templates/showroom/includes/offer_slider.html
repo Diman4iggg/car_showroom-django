@@ -38,3 +38,12 @@
         <button type="button" data-pause aria-label="Остановить автопрокрутку">&#9208;</button>
     </div>
 </section>
+{% if slider_delay_form %}
+    <form id="slider-delay-form" class="offers-delay" method="post" action="{% url 'showroom:slider_delay' %}" hidden>
+        {% csrf_token %}
+        {{ slider_delay_form.delay.label_tag }}
+        {{ slider_delay_form.delay }}
+        <button class="button button--small" type="submit">Сохранить</button>
+        <output role="status" data-delay-status></output>
+    </form>
+{% endif %}

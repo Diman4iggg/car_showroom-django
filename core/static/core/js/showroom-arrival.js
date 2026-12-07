@@ -44,7 +44,7 @@
         new ResizeObserver(updateNavigationOffset).observe(navigation);
     }
 
-    window.addEventListener('scroll', queueRender, { passive: true });
+    window.addEventListener('scroll', queueRender);
     window.addEventListener('resize', queueRender);
     reducedMotion.addEventListener('change', updateMotion);
     updateMotion();
